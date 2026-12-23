@@ -4,7 +4,7 @@
     height:80px;
     display:flex;
     justify-content: space-around;
-    color:rgb(32, 26, 30);
+    color:rgb(241, 236, 239);
     align-items:center;
     font-family: 'Times New Roman', Times, serif;
     margin:2%;
@@ -18,7 +18,7 @@
   
 }
 .menu a{
-    color:rgb(12, 9, 12);
+    color:rgb(243, 238, 243);
     text-decoration: none;
 
 }
