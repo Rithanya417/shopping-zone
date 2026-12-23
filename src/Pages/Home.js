@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Pages.css";
 
@@ -67,6 +66,35 @@ function Home({
 
   const [email, setEmail] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [customProducts, setCustomProducts] = useState([]);
+
+  useEffect(() => {
+    const loadProducts = () => {
+      const savedProducts =
+        JSON.parse(localStorage.getItem("customProducts")) || [];
+
+      setCustomProducts(savedProducts);
+    };
+
+    loadProducts();
+
+    window.addEventListener("storage", loadProducts);
+
+    return () => {
+      window.removeEventListener("storage", loadProducts);
+    };
+  }, []);
+
+  const allProducts = [
+    ...customProducts.map((item) => ({
+      ...item,
+      title: item.name,
+      rating: item.ratings || "4.5",
+      price: Number(item.discountedPrice || item.price),
+      image: item.image
+    })),
+    ...products
+  ];
 
   const isWishlisted = (product) =>
     wishlist.some((item) => item.id === product.id);
@@ -91,8 +119,8 @@ function Home({
 
   const filteredProducts =
     activeCategory === "All"
-      ? products
-      : products.filter(
+      ? allProducts
+      : allProducts.filter(
           (product) => product.category === activeCategory
         );
 
@@ -105,15 +133,9 @@ function Home({
   return (
     <main className="aure-home">
 
-      {/* HERO BANNER */}
-
       <section className="aure-hero">
-
         <div className="aure-hero-content">
-
-          <p className="aure-season">
-            SPRING / SUMMER 2026
-          </p>
+          <p className="aure-season">SPRING / SUMMER 2026</p>
 
           <h1>
             Timeless Design.
@@ -128,7 +150,6 @@ function Home({
           </p>
 
           <div className="aure-hero-buttons">
-
             <button onClick={() => navigate("/category")}>
               SHOP WOMEN
             </button>
@@ -136,36 +157,21 @@ function Home({
             <button onClick={() => navigate("/shop")}>
               SHOP MEN
             </button>
-
           </div>
-
         </div>
-
       </section>
 
-      {/* INTRO */}
-
       <section className="aure-intro">
-
         <span>THE ART OF EVERYDAY ELEGANCE</span>
-
-        <h2>
-          Less, But Better.
-        </h2>
-
+        <h2>Less, But Better.</h2>
         <p>
           Thoughtfully designed essentials.
           Exceptional quality. Timeless style.
         </p>
-
       </section>
 
-      {/* CATEGORY */}
-
       <section className="aure-section" id="collections">
-
         <div className="aure-section-heading">
-
           <div>
             <h2>Shop by Category</h2>
             <p>Explore our carefully curated collections.</p>
@@ -174,46 +180,28 @@ function Home({
           <button onClick={() => navigate("/category")}>
             VIEW ALL →
           </button>
-
         </div>
 
         <div className="aure-category-grid">
-
           {categories.map((category) => (
-
             <div
               className="aure-category-card"
               key={category.name}
               onClick={() => navigate("/category")}
             >
-
-              <img
-                src={category.image}
-                alt={category.name}
-              />
+              <img src={category.image} alt={category.name} />
 
               <div className="aure-category-overlay">
-
                 <h3>{category.name}</h3>
-
                 <span>EXPLORE COLLECTION →</span>
-
               </div>
-
             </div>
-
           ))}
-
         </div>
-
       </section>
 
-      {/* FEATURED PRODUCTS */}
-
       <section className="aure-section aure-products">
-
         <div className="aure-section-heading">
-
           <div>
             <h2>Discover Our Collection</h2>
             <p>Modern classics made for everyday living.</p>
@@ -222,15 +210,10 @@ function Home({
           <button onClick={() => navigate("/shop")}>
             SHOP ALL →
           </button>
-
         </div>
 
-        {/* CATEGORY FILTER */}
-
         <div className="aure-filters">
-
-          {["All", "Women", "Men"].map((category) => (
-
+          {["All", "Women", "Men", "Accessories"].map((category) => (
             <button
               key={category}
               className={
@@ -240,31 +223,23 @@ function Home({
             >
               {category}
             </button>
-
           ))}
-
         </div>
 
-        {/* PRODUCT GRID */}
-
         <div className="aure-product-grid">
-
           {filteredProducts.map((product) => (
-
             <article
               className="aure-product-card"
               key={product.id}
             >
-
               <div className="aure-product-image">
-
                 <img
                   src={product.image}
                   alt={product.title}
                 />
 
                 <span className="aure-product-tag">
-                  NEW
+                  {product.stock ? product.stock : "NEW"}
                 </span>
 
                 <button
@@ -276,23 +251,19 @@ function Home({
                 >
                   {isWishlisted(product) ? "♥" : "♡"}
                 </button>
-
               </div>
 
               <div className="aure-product-info">
-
                 <div className="aure-product-top">
-
                   <h3>{product.title}</h3>
-
                   <span>★ {product.rating}</span>
-
                 </div>
 
-                <p>${product.price.toFixed(2)}</p>
+                <p>
+                  ${Number(product.price).toFixed(2)}
+                </p>
 
                 <div className="aure-product-actions">
-
                   <button
                     className="aure-add-cart"
                     onClick={() => handleCart(product)}
@@ -306,34 +277,22 @@ function Home({
                   >
                     BUY NOW
                   </button>
-
                 </div>
-
               </div>
-
             </article>
-
           ))}
-
         </div>
-
       </section>
 
-      {/* BRAND STORY */}
-
       <section className="aure-story">
-
         <div className="aure-story-image">
-
           <img
             src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200"
             alt="Aurelien fashion collection"
           />
-
         </div>
 
         <div className="aure-story-content">
-
           <span>OUR PHILOSOPHY</span>
 
           <h2>
@@ -351,15 +310,10 @@ function Home({
           <button onClick={() => navigate("/shop")}>
             DISCOVER MORE →
           </button>
-
         </div>
-
       </section>
 
-      {/* BENEFITS */}
-
       <section className="aure-benefits">
-
         <div>
           <span>♧</span>
           <h4>Complimentary Shipping</h4>
@@ -383,13 +337,9 @@ function Home({
           <h4>Personal Shopping</h4>
           <p>Style advice, just for you</p>
         </div>
-
       </section>
 
-      {/* NEWSLETTER */}
-
       <section className="aure-newsletter">
-
         <span>STAY INSPIRED</span>
 
         <h2>Join The Aurelien World</h2>
@@ -400,7 +350,6 @@ function Home({
         </p>
 
         <form onSubmit={handleSubscribe}>
-
           <input
             type="email"
             placeholder="Enter your email address"
@@ -412,32 +361,24 @@ function Home({
           <button type="submit">
             SUBSCRIBE →
           </button>
-
         </form>
-
       </section>
 
-      {/* FOOTER */}
-
       <footer className="aure-footer">
-
         <h2>AURELIEN</h2>
 
         <p>Timeless fashion. Modern elegance.</p>
 
         <div className="aure-footer-links">
-
           <a href="/shop">Shop</a>
           <a href="/wishlist">Wishlist</a>
           <a href="/orders">My Orders</a>
           <a href="/profile">My Account</a>
-
         </div>
 
         <div className="aure-copyright">
           © 2026 AURELIEN. ALL RIGHTS RESERVED.
         </div>
-
       </footer>
 
     </main>
